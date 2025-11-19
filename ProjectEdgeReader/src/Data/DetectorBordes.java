@@ -2,6 +2,38 @@
 package Data;
 
 public class DetectorBordes {
+    
+    public static int[][] detectarBordesNaive(int[][] imagen, int tamVentana, double umbral) {
+        int alto = imagen.length;           // Número de filas
+        int ancho = imagen[0].length;       // Número de columnas
+        int[][] bordes = new int[alto][ancho];
+        int radio = tamVentana / 2;
+
+        for (int i = radio; i < alto - radio; i++) {
+            for (int j = radio; j < ancho - radio; j++) {
+
+                double suma = 0;
+                double sumaCuadrados = 0;
+                int contador = 0;
+
+                for (int x = i - radio; x <= i + radio; x++) {
+                    for (int y = j - radio; y <= j + radio; y++) {
+                        suma += imagen[x][y];
+                        sumaCuadrados += imagen[x][y] * imagen[x][y];
+                        contador++;
+                    }
+                }
+
+                double promedio = suma / contador;
+                double varianza = (sumaCuadrados / contador) - (promedio * promedio);
+                double desviacion = Math.sqrt(Math.max(varianza, 0));
+
+                bordes[i][j] = (Math.abs(imagen[i][j] - promedio) > umbral * desviacion) ? 1 : 0;
+            }
+        }
+        return bordes;
+    }
+    
     public static int[][] detectarBordesIntegral(int[][] imagen, int tamVentana, double umbral) {
         int alto = imagen.length;           // Número de filas
         int ancho = imagen[0].length;       // Número de columnas
